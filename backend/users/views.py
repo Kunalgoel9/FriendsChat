@@ -25,13 +25,12 @@ class CustomTokenView(TokenObtainPairView):
 
 class GetUsersView(generics.ListAPIView):
     def get_queryset(self):
-        if self.request.query_params['search']:
-            users = UserProfile.objects.filter(
-                username__icontains=self.request.query_params['search'])
-            return users
+        search_term = self.request.query_params.get('search', None)
+
+        if search_term:
+            return UserProfile.objects.filter(username__icontains=search_term)
         else:
-            users = UserProfile.objects.all()
-            return users
+            return UserProfile.objects.all()
 
     serializer_class = UserProfileSerializer
     permission_classes = [IsAuthenticated]
