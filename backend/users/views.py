@@ -7,6 +7,7 @@ from rest_framework_simplejwt.views import TokenObtainPairView
 from rest_framework.decorators import api_view
 from rest_framework.response import Response
 from django.db.models import Q
+from rest_framework.views import APIView
 
 
 # Create your views here.
@@ -70,7 +71,7 @@ class RejectFriendRequest(generics.UpdateAPIView):
 class GetPendingFriendRequests(generics.ListAPIView):
     def get_queryset(self):
         friend_requests = FriendRequest.objects.filter(
-            sender=self.request.user)
+            Q(sender=self.request.user) | Q(receiver=self.request.user))
         return friend_requests
     serializer_class = FriendRequestSerializer
     permission_classes = [IsAuthenticated]
@@ -86,3 +87,11 @@ def GetFriends(request):
     serializer = GetFriendsSerializer(
         friends, many=True, context={"user": request.user})
     return Response(serializer.data, status=200)
+
+
+class MeView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        serializer = UserProfileSerializer(request.user)
+        return Response(serializer.data, status=200)

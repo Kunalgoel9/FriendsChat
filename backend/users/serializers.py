@@ -26,6 +26,8 @@ class UserProfileRegister(serializers.ModelSerializer):
 
 
 class FriendRequestSerializer(serializers.ModelSerializer):
+    sender = UserProfileSerializer()
+    receiver = UserProfileSerializer()
 
     class Meta:
         model = FriendRequest
